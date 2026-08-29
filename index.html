@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Checklist Diário — Perfuratriz CZM E800 Super</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1B18">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink:#1C1B18;
+  --steel:#4A4E54;
+  --bg:#EFEAE0;
+  --card:#FBF9F4;
+  --line:#D8D2C3;
+  --yellow:#F2B705;
+  --yellow-dark:#C99400;
+  --rust:#B5451C;
+  --green:#2D6A4F;
+  --red:#B3261E;
+  --gray:#8A8577;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,.display{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:0.03em;}
+
+/* ---------- header ---------- */
+.topbar{
+  background:var(--ink);
+  color:var(--bg);
+  padding:14px 16px 18px;
+  position:sticky; top:0; z-index:20;
+  border-bottom:4px solid var(--yellow);
+}
+.topbar-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.brand{display:flex; flex-direction:column; line-height:1.05;}
+.brand .model{font-family:'Oswald',sans-serif; font-weight:700; font-size:20px; letter-spacing:0.04em;}
+.brand .sub{font-size:11px; color:var(--yellow); letter-spacing:0.12em; font-weight:600;}
+.hist-btn{background:none;border:1px solid #55524a;color:var(--bg);border-radius:6px;padding:7px 10px;font-size:12px;font-family:'Inter';cursor:pointer;}
+.hist-btn:active{background:#2b2a26;}
+
+/* depth gauge (signature element) */
+.gauge-wrap{margin-top:14px;}
+.gauge-label{display:flex; justify-content:space-between; font-size:11px; color:#C9C4B6; margin-bottom:4px; font-family:'Oswald'; letter-spacing:0.08em;}
+.gauge{position:relative; height:22px; background:#2A2924; border-radius:3px; overflow:hidden; border:1px solid #45433c;}
+.gauge-fill{height:100%; background:linear-gradient(90deg, var(--yellow-dark), var(--yellow)); width:0%; transition:width .35s ease;}
+.gauge-ticks{position:absolute; inset:0; display:flex;}
+.gauge-tick{flex:1; border-right:1px solid rgba(0,0,0,0.25);}
+.gauge-tick:last-child{border-right:none;}
+.gauge-bit{position:absolute; top:-6px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:10px solid var(--rust); transform:translateX(-6px); transition:left .35s ease;}
+
+.meta-fields{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+.meta-fields.wide{grid-template-columns:1fr;}
+.meta-fields label{font-size:10px; color:#C9C4B6; font-family:'Oswald'; letter-spacing:0.08em; display:block; margin-bottom:3px;}
+.meta-fields input, .meta-fields select{
+  width:100%; background:#232220; border:1px solid #45433c; color:var(--bg);
+  border-radius:6px; padding:8px 9px; font-size:14px; font-family:'Inter'; font-weight:500;
+}
+.meta-fields input::placeholder{color:#847F70;}
+
+/* ---------- sections ---------- */
+.content{max-width:640px; margin:0 auto; padding:14px 12px 110px;}
+.section{background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:12px; overflow:hidden;}
+.section-head{display:flex; align-items:center; justify-content:space-between; padding:13px 14px; cursor:pointer; user-select:none;}
+.section-head:active{background:#F2EEE3;}
+.section-title{display:flex; align-items:baseline; gap:9px;}
+.section-num{font-family:'Oswald'; font-weight:700; color:var(--rust); font-size:13px;}
+.section-name{font-family:'Oswald'; font-weight:600; font-size:15px; letter-spacing:0.02em;}
+.section-count{font-size:12px; color:var(--steel); font-weight:500;}
+.chev{transition:transform .2s ease; color:var(--steel); font-size:13px;}
+.section.open .chev{transform:rotate(180deg);}
+.section-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+.section.open .section-body{max-height:4000px;}
+
+.item{padding:12px 14px; border-top:1px solid var(--line);}
+.item-name{font-size:13.5px; font-weight:500; margin-bottom:8px; line-height:1.3;}
+.status-row{display:flex; gap:6px;}
+.status-btn{
+  flex:1; padding:9px 4px; border-radius:7px; border:1.5px solid var(--line); background:var(--card);
+  font-family:'Oswald'; font-size:11.5px; font-weight:600; letter-spacing:0.04em; color:var(--steel); cursor:pointer;
+}
+.status-btn.ok.active{background:var(--green); border-color:var(--green); color:#fff;}
+.status-btn.nc.active{background:var(--red); border-color:var(--red); color:#fff;}
+.status-btn.na.active{background:var(--gray); border-color:var(--gray); color:#fff;}
+.item-extra{margin-top:9px; display:flex; gap:8px; align-items:flex-start;}
+.item-obs{flex:1; resize:none; border:1px solid var(--line); border-radius:6px; padding:7px 8px; font-family:'Inter'; font-size:12.5px; min-height:34px; background:#fff;}
+.photo-btn{flex-shrink:0; width:52px; height:52px; border-radius:6px; border:1.5px dashed var(--gray); background:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--gray); cursor:pointer; overflow:hidden; position:relative;}
+.photo-btn img{width:100%; height:100%; object-fit:cover;}
+.photo-btn .rm{position:absolute; top:0; right:0; background:var(--red); color:#fff; font-size:9px; width:15px; height:15px; display:flex; align-items:center; justify-content:center; border-radius:0 0 0 5px;}
+
+/* ---------- action bar ---------- */
+.actionbar{position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:2px solid var(--ink); padding:10px 12px; display:flex; gap:8px; z-index:20;}
+.btn{flex:1; padding:13px; border-radius:8px; border:none; font-family:'Oswald'; font-weight:600; font-size:13px; letter-spacing:0.03em; cursor:pointer;}
+.btn-primary{background:var(--ink); color:var(--yellow);}
+.btn-secondary{background:var(--yellow); color:var(--ink);}
+.save-note{text-align:center; font-size:11px; color:var(--steel); padding:6px 0 0;}
+
+/* ---------- modal / history / report ---------- */
+.overlay{position:fixed; inset:0; background:rgba(20,19,16,0.6); z-index:50; display:none; align-items:flex-end;}
+.overlay.show{display:flex;}
+.sheet{background:var(--bg); width:100%; max-height:88vh; overflow-y:auto; border-radius:14px 14px 0 0; padding:16px; padding-bottom:30px;}
+.sheet h2{margin:0 0 12px; font-size:18px;}
+.sheet-close{float:right; background:none; border:none; font-size:20px; color:var(--steel); cursor:pointer;}
+.hist-item{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
+.hist-item .d{font-weight:600; font-size:13px;}
+.hist-item .s{font-size:11px; color:var(--steel);}
+.report-body{background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; font-size:13px; line-height:1.5;}
+.report-body h3{font-size:14px; margin:14px 0 6px; color:var(--rust);}
+.report-row{display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); font-size:12.5px;}
+.report-row.nc{color:var(--red); font-weight:600;}
+.report-photos{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+.report-photos img{width:64px; height:64px; object-fit:cover; border-radius:5px;}
+.toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--yellow); padding:9px 16px; border-radius:20px; font-size:12.5px; font-family:'Oswald'; letter-spacing:0.03em; z-index:60; opacity:0; transition:opacity .25s ease;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <span class="model">CZM · E800 SUPER</span>
+      <span class="sub">CHECKLIST DIÁRIO DE OPERAÇÃO</span>
+    </div>
+    <button class="hist-btn" onclick="openHistory()">Histórico</button>
+  </div>
+
+  <div class="gauge-wrap">
+    <div class="gauge-label"><span>PROGRESSO DA INSPEÇÃO</span><span id="gaugeText">0 / 0</span></div>
+    <div class="gauge">
+      <div class="gauge-ticks" id="gaugeTicks"></div>
+      <div class="gauge-fill" id="gaugeFill"></div>
+    </div>
+  </div>
+
+  <div class="meta-fields">
+    <div><label>Data</label><input type="date" id="fData"></div>
+    <div><label>Turno</label>
+      <select id="fTurno">
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
+        <option value="Noite">Noite</option>
+      </select>
+    </div>
+    <div><label>Operador</label><input type="text" id="fOperador" placeholder="Nome do operador"></div>
+    <div><label>Horímetro</label><input type="text" inputmode="decimal" id="fHorimetro" placeholder="0000.0 h"></div>
+    <div class="meta-fields wide"><label>Obra / Local</label><input type="text" id="fObra" placeholder="Identificação da obra"></div>
+  </div>
+</div>
+
+<div class="content" id="sectionsContainer"></div>
+
+<div class="actionbar">
+  <button class="btn btn-secondary" onclick="manualSave(true)">Salvar</button>
+  <button class="btn btn-primary" onclick="openReport()">Gerar Relatório</button>
+</div>
+<div class="save-note" id="saveNote" style="position:fixed;bottom:66px;left:0;right:0;"></div>
+
+<!-- Histórico -->
+<div class="overlay" id="histOverlay">
+  <div class="sheet">
+    <button class="sheet-close" onclick="closeOverlay('histOverlay')">✕</button>
+    <h2>Histórico de checklists</h2>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- Relatório -->
+<div class="overlay" id="reportOverlay">
+  <div class="sheet">
+    <button class="sheet-close" onclick="closeOverlay('reportOverlay')">✕</button>
+    <h2>Relatório do dia</h2>
+    <div class="report-body" id="reportContent"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadReport()">Baixar relatório (HTML)</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ARMAZENAMENTO LOCAL (IndexedDB) ================= */
+/* Substitui o window.storage do Claude por um banco local no próprio
+   dispositivo — funciona offline, sem servidor, sem internet. */
+const DB_NAME = 'e800ChecklistDB';
+const STORE_NAME = 'reports';
+let dbPromise = null;
+
+function openDB(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = ()=>{
+      const db = req.result;
+      if(!db.objectStoreNames.contains(STORE_NAME)){
+        db.createObjectStore(STORE_NAME, { keyPath:'date' });
+      }
+    };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+  return dbPromise;
+}
+
+async function dbSet(dateStr, data){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put({ date: dateStr, data: data });
+    tx.oncomplete = ()=> resolve(true);
+    tx.onerror = ()=> reject(tx.error);
+  });
+}
+
+async function dbGet(dateStr){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(dateStr);
+    req.onsuccess = ()=> resolve(req.result ? req.result.data : null);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function dbListDates(){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAllKeys();
+    req.onsuccess = ()=> resolve(req.result || []);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+/* ================= DADOS DO CHECKLIST ================= */
+const SECTIONS = [
+  { id:'motor', name:'Motor e Fluidos', items:[
+    'Nível de óleo do motor',
+    'Nível de água do radiador',
+    'Nível de óleo hidráulico',
+    'Filtro de ar (limpeza / indicador)',
+    'Vazamentos de óleo, combustível ou água',
+    'Correias e mangueiras do motor',
+    'Nível de combustível'
+  ]},
+  { id:'hidraulico', name:'Sistema Hidráulico', items:[
+    'Mangueiras hidráulicas (rachaduras / vazamentos)',
+    'Cilindros de pull-down / pull-up',
+    'Conexões e engates rápidos',
+    'Radiador do óleo hidráulico'
+  ]},
+  { id:'esteiras', name:'Esteiras e Chassi', items:[
+    'Tensão das esteiras',
+    'Sapatas e rolos',
+    'Alargamento hidráulico das esteiras',
+    'Limpeza geral (barro / detritos)'
+  ]},
+  { id:'torre', name:'Torre / Mastro', items:[
+    'Estrutura e soldas (trincas)',
+    'Pinos e travas de dobramento',
+    'Cabos de aço da torre',
+    'Nivelamento da torre'
+  ]},
+  { id:'guincho', name:'Guinchos e Cabos de Aço', items:[
+    'Desgaste dos cabos de aço',
+    'Lubrificação dos cabos',
+    'Tambor do guincho',
+    'Freios do guincho'
+  ]},
+  { id:'cabecote', name:'Bottom Drive CFA / Cabeçote', items:[
+    'Trado / rosca sem fim',
+    'Vedações do cabeçote',
+    'Sistema de torque',
+    'Sensores / computador de operação (telematics)'
+  ]},
+  { id:'cabine', name:'Cabine e Painel de Comando', items:[
+    'Instrumentos e alarmes',
+    'Joysticks de comando',
+    'Ar-condicionado / ventilação',
+    'Vidros e retrovisores',
+    'Buzina e alarme de ré'
+  ]},
+  { id:'seguranca', name:'Itens de Segurança', items:[
+    'Extintor de incêndio (validade / pressão)',
+    'Sinalização luminosa (giroflex)',
+    'Cinto de segurança',
+    'Parada de emergência',
+    'EPIs disponíveis na cabine',
+    'Placas e sinalização da área'
+  ]}
+];
+
+const TOTAL_ITEMS = SECTIONS.reduce((a,s)=>a+s.items.length,0);
+
+/* ================= ESTADO ================= */
+let state = { meta:{data:'',turno:'Manhã',operador:'',horimetro:'',obra:''}, items:{} };
+let saveTimer=null;
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function reportKey(d){ return 'report:'+d; }
+function itemKey(sectionId, idx){ return sectionId+'#'+idx; }
+
+/* ================= RENDER ================= */
+function renderSections(){
+  const c=document.getElementById('sectionsContainer');
+  c.innerHTML='';
+  document.getElementById('gaugeTicks').innerHTML =
+    SECTIONS.map(()=>'<div class="gauge-tick"></div>').join('');
+
+  SECTIONS.forEach((sec,sIdx)=>{
+    const div=document.createElement('div');
+    div.className='section';
+    div.id='sec-'+sec.id;
+    div.innerHTML = `
+      <div class="section-head" onclick="toggleSection('${sec.id}')">
+        <div class="section-title">
+          <span class="section-num">${String(sIdx+1).padStart(2,'0')}</span>
+          <span class="section-name">${sec.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-count" id="cnt-${sec.id}"></span>
+          <span class="chev">▾</span>
+        </div>
+      </div>
+      <div class="section-body">
+        ${sec.items.map((name,iIdx)=>renderItem(sec.id,iIdx,name)).join('')}
+      </div>`;
+    c.appendChild(div);
+  });
+}
+
+function renderItem(sectionId, idx, name){
+  const key = itemKey(sectionId, idx);
+  return `
+    <div class="item" id="item-${key}">
+      <div class="item-name">${name}</div>
+      <div class="status-row">
+        <button class="status-btn ok" onclick="setStatus('${key}','ok')">OK</button>
+        <button class="status-btn nc" onclick="setStatus('${key}','nc')">NÃO OK</button>
+        <button class="status-btn na" onclick="setStatus('${key}','na')">N/A</button>
+      </div>
+      <div class="item-extra">
+        <textarea class="item-obs" placeholder="Observação..." oninput="setObs('${key}', this.value)"></textarea>
+        <div class="photo-btn" id="photo-${key}" onclick="triggerPhoto('${key}')">📷</div>
+        <input type="file" accept="image/*" capture="environment" style="display:none" id="file-${key}" onchange="handlePhoto('${key}', this)">
+      </div>
+    </div>`;
+}
+
+function toggleSection(id){
+  document.getElementById('sec-'+id).classList.toggle('open');
+}
+
+/* ================= INTERAÇÕES ================= */
+function setStatus(key, status){
+  if(!state.items[key]) state.items[key]={status:null,obs:'',photo:null};
+  state.items[key].status = state.items[key].status===status ? null : status;
+  refreshItemUI(key);
+  updateGauge();
+  scheduleSave();
+}
+
+function setObs(key, val){
+  if(!state.items[key]) state.items[key]={status:null,obs:'',photo:null};
+  state.items[key].obs = val;
+  scheduleSave();
+}
+
+function refreshItemUI(key){
+  const it = state.items[key] || {};
+  const el = document.getElementById('item-'+key);
+  if(!el) return;
+  el.querySelectorAll('.status-btn').forEach(b=>b.classList.remove('active'));
+  if(it.status){
+    const cls = it.status==='ok'?'.ok':it.status==='nc'?'.nc':'.na';
+    const btn = el.querySelector('.status-btn'+cls);
+    if(btn) btn.classList.add('active');
+  }
+  const ta = el.querySelector('.item-obs');
+  if(ta && ta.value!==it.obs) ta.value = it.obs || '';
+  const pb = document.getElementById('photo-'+key);
+  if(pb){
+    pb.innerHTML = it.photo
+      ? `<img src="${it.photo}"><div class="rm" onclick="event.stopPropagation();removePhoto('${key}')">✕</div>`
+      : '📷';
+  }
+}
+
+function triggerPhoto(key){ document.getElementById('file-'+key).click(); }
+
+function handlePhoto(key, input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const maxW = 700;
+      const scale = Math.min(1, maxW/img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width*scale;
+      canvas.height = img.height*scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+      if(!state.items[key]) state.items[key]={status:null,obs:'',photo:null};
+      state.items[key].photo = dataUrl;
+      refreshItemUI(key);
+      scheduleSave();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(key){
+  if(state.items[key]) state.items[key].photo = null;
+  refreshItemUI(key);
+  scheduleSave();
+}
+
+function updateGauge(){
+  const filled = Object.values(state.items).filter(i=>i && i.status).length;
+  const pct = TOTAL_ITEMS ? (filled/TOTAL_ITEMS*100) : 0;
+  document.getElementById('gaugeFill').style.width = pct+'%';
+  document.getElementById('gaugeText').textContent = filled+' / '+TOTAL_ITEMS;
+  const bit = document.getElementById('gaugeBit');
+  SECTIONS.forEach(sec=>{
+    const total = sec.items.length;
+    const done = sec.items.filter((_,i)=> state.items[itemKey(sec.id,i)]?.status).length;
+    const el = document.getElementById('cnt-'+sec.id);
+    if(el) el.textContent = done+'/'+total;
+  });
+}
+
+/* ================= PERSISTÊNCIA ================= */
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>manualSave(false), 900);
+}
+
+async function manualSave(showToast){
+  readMetaFromForm();
+  const dateStr = state.meta.data || todayStr();
+  try{
+    await dbSet(dateStr, state);
+    document.getElementById('saveNote').textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(showToast) showToastMsg('Checklist salvo');
+  }catch(e){
+    document.getElementById('saveNote').textContent = 'Falha ao salvar. Tentando novamente...';
+  }
+}
+
+function readMetaFromForm(){
+  state.meta.data = document.getElementById('fData').value || todayStr();
+  state.meta.turno = document.getElementById('fTurno').value;
+  state.meta.operador = document.getElementById('fOperador').value;
+  state.meta.horimetro = document.getElementById('fHorimetro').value;
+  state.meta.obra = document.getElementById('fObra').value;
+}
+
+function writeMetaToForm(){
+  document.getElementById('fData').value = state.meta.data || todayStr();
+  document.getElementById('fTurno').value = state.meta.turno || 'Manhã';
+  document.getElementById('fOperador').value = state.meta.operador || '';
+  document.getElementById('fHorimetro').value = state.meta.horimetro || '';
+  document.getElementById('fObra').value = state.meta.obra || '';
+}
+
+async function loadReport(dateStr){
+  try{
+    const data = await dbGet(dateStr);
+    state = data ? data : { meta:{data:dateStr,turno:'Manhã',operador:'',horimetro:'',obra:''}, items:{} };
+  }catch(e){
+    state = { meta:{data:dateStr,turno:'Manhã',operador:'',horimetro:'',obra:''}, items:{} };
+  }
+  writeMetaToForm();
+  renderSections();
+  SECTIONS.forEach(sec=> sec.items.forEach((_,i)=> refreshItemUI(itemKey(sec.id,i))));
+  updateGauge();
+}
+
+document.getElementById('fData').addEventListener('change', e=>{
+  loadReport(e.target.value);
+});
+
+/* ================= HISTÓRICO ================= */
+async function openHistory(){
+  const list = document.getElementById('histList');
+  list.innerHTML = 'Carregando...';
+  try{
+    const keys = (await dbListDates()).sort().reverse();
+    if(keys.length===0){ list.innerHTML = '<p style="font-size:13px;color:var(--steel);">Nenhum checklist salvo ainda.</p>'; }
+    else{
+      list.innerHTML='';
+      for(const d of keys){
+        const row = document.createElement('div');
+        row.className='hist-item';
+        row.onclick = ()=>{ closeOverlay('histOverlay'); loadReport(d); };
+        row.innerHTML = `<span class="d">${d}</span><span class="s">Abrir →</span>`;
+        list.appendChild(row);
+      }
+    }
+  }catch(e){
+    list.innerHTML = '<p style="font-size:13px;color:var(--red);">Erro ao carregar histórico.</p>';
+  }
+  document.getElementById('histOverlay').classList.add('show');
+}
+
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ================= RELATÓRIO ================= */
+function buildReportHtml(){
+  readMetaFromForm();
+  const m = state.meta;
+  const filled = Object.values(state.items).filter(i=>i&&i.status).length;
+  const ncCount = Object.values(state.items).filter(i=>i&&i.status==='nc').length;
+  let html = `
+    <div class="report-row"><span>Data</span><span>${m.data||'-'}</span></div>
+    <div class="report-row"><span>Turno</span><span>${m.turno||'-'}</span></div>
+    <div class="report-row"><span>Operador</span><span>${m.operador||'-'}</span></div>
+    <div class="report-row"><span>Horímetro</span><span>${m.horimetro||'-'} h</span></div>
+    <div class="report-row"><span>Obra</span><span>${m.obra||'-'}</span></div>
+    <div class="report-row"><span>Itens verificados</span><span>${filled} / ${TOTAL_ITEMS}</span></div>
+    <div class="report-row nc"><span>Itens NÃO OK</span><span>${ncCount}</span></div>
+  `;
+  SECTIONS.forEach(sec=>{
+    html += `<h3>${sec.name}</h3>`;
+    sec.items.forEach((name,i)=>{
+      const it = state.items[itemKey(sec.id,i)] || {};
+      const statusLabel = it.status==='ok'?'OK':it.status==='nc'?'NÃO OK':it.status==='na'?'N/A':'—';
+      html += `<div class="report-row ${it.status==='nc'?'nc':''}"><span>${name}</span><span>${statusLabel}</span></div>`;
+      if(it.obs) html += `<div style="font-size:11.5px;color:var(--steel);margin:2px 0 4px;">Obs: ${it.obs}</div>`;
+      if(it.photo) html += `<div class="report-photos"><img src="${it.photo}"></div>`;
+    });
+  });
+  return html;
+}
+
+function openReport(){
+  document.getElementById('reportContent').innerHTML = buildReportHtml();
+  document.getElementById('reportOverlay').classList.add('show');
+}
+
+function downloadReport(){
+  readMetaFromForm();
+  const body = buildReportHtml();
+  const full = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+    <title>Relatório E800 Super — ${state.meta.data}</title>
+    <style>
+      body{font-family:Arial,sans-serif;padding:20px;color:#1C1B18;}
+      h1{font-size:18px;} h3{color:#B5451C;font-size:14px;margin-top:16px;}
+      .report-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #D8D2C3;font-size:13px;}
+      .report-row.nc{color:#B3261E;font-weight:bold;}
+      .report-photos img{width:90px;height:90px;object-fit:cover;border-radius:5px;margin:4px 4px 0 0;}
+    </style></head><body>
+    <h1>Relatório Diário — Perfuratriz CZM E800 Super</h1>
+    ${body}
+    </body></html>`;
+  const blob = new Blob([full], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `relatorio-e800-${state.meta.data||todayStr()}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToastMsg('Relatório baixado');
+}
+
+function showToastMsg(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ================= INIT ================= */
+(async function init(){
+  const d = todayStr();
+  document.getElementById('fData').value = d;
+  await loadReport(d);
+  // abre a primeira seção por padrão
+  const first = document.querySelector('.section');
+  if(first) first.classList.add('open');
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
